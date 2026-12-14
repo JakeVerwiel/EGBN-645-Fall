@@ -114,7 +114,7 @@ set year /2025/;
 parameter
 pbar(r),
 qbar_s(r) /USA 0,    CHINA 81.94, ROW 18.06/,
-qbar_d(r) /USA 4.21, CHINA 73.01, ROW 22.78/,
+qbar_d(r) /USA 20, CHINA 73.01, ROW 22.78/,
 e_d /-.58/ ,
 e_s /0.31/ ;
 
@@ -410,8 +410,6 @@ display M2results;
 execute_unload 'graphite_milestone2.gdx' ;
 
 * Milestone 3 | Competition and U.S. entry
-option limrow=0, limcol=0, solprint=off;
-
 set shock3 /Base, S10, S20, S30, S40/;
 parameter shockPct3(shock3) /Base 0, S10 0.10, S20 0.20,
  S30 0.30, S40 0.40/;
@@ -439,6 +437,19 @@ fixedCost3 = 6238.61;
 QsCES.lo("China","natural") = 0;
 QsCES.up("China","natural") = +inf;
 QsCES.fx("USA",g) = 0;
+
+* M3: HIGH-DEMAND SCENARIO
+scalar demandMultiplier3 /2.00/;
+
+parameter originalA3(r);
+
+originalA3(r) = aCES(r);
+
+* Shift regional composite demand outward
+* while retaining the original demand slopes.
+
+aCES(r) = originalA3(r)
+    - bCES(r)*gbarCES(r)*(demandMultiplier3-1);
 
 solve graphite_CES using NLP maximizing WCES;
 abort$(graphite_CES.modelStat <> 1 and graphite_CES.modelStat <> 2)
